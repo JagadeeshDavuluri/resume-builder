@@ -506,51 +506,36 @@
             position: relative;
         }
 
-        /* ===== FLOATING ORBS ===== */
+        /* ===== FLOATING ORBS — CURSOR-LOCKED ===== */
         .orb {
             position: fixed;
             border-radius: 50%;
             pointer-events: none;
             z-index: -1;
             filter: blur(80px);
-            opacity: 0.4;
-            animation: orbFloat 10s ease-in-out infinite alternate;
+            opacity: 0.5;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            will-change: transform;
         }
 
         .orb-1 {
-            width: 400px;
-            height: 400px;
+            width: 420px;
+            height: 420px;
             background: var(--neon-purple);
-            top: 10%;
-            left: -100px;
-            animation-duration: 14s;
         }
 
         .orb-2 {
             width: 350px;
             height: 350px;
             background: var(--neon-pink);
-            top: 50%;
-            right: -80px;
-            animation-duration: 12s;
-            animation-delay: -3s;
         }
 
         .orb-3 {
             width: 300px;
             height: 300px;
             background: var(--neon-cyan);
-            bottom: 5%;
-            left: 30%;
-            animation-duration: 16s;
-            animation-delay: -6s;
-        }
-
-        @keyframes orbFloat {
-            0% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(30px, -30px) scale(1.05); }
-            66% { transform: translate(-20px, 20px) scale(0.95); }
-            100% { transform: translate(10px, -10px) scale(1.02); }
         }
 
         /* ===== RESUME PREVIEW ===== */
@@ -1251,20 +1236,27 @@
         animateParticles();
 
         /* ============================================================
-           PARALLAX ORBS ON MOUSE MOVE
+           ORBS — BLEND WITH CURSOR (exact follow)
         ============================================================ */
         if (!isMobile) {
             const orbs = document.querySelectorAll('.orb');
-            document.addEventListener('mousemove', e => {
-                const cx = window.innerWidth / 2;
-                const cy = window.innerHeight / 2;
-                const dx = (e.clientX - cx) / cx;
-                const dy = (e.clientY - cy) / cy;
-                orbs.forEach((orb, i) => {
-                    const speed = (i + 1) * 15;
-                    orb.style.transform = `translate(${dx * speed}px, ${dy * speed}px)`;
+            // Each orb tracks its own smoothed position
+            const orbState = [
+                { x: mouseX, y: mouseY, ease: 0.08 },  // purple — slowest, dreamy
+                { x: mouseX, y: mouseY, ease: 0.12 },  // pink — medium
+                { x: mouseX, y: mouseY, ease: 0.18 },  // cyan — fastest, snappy
+            ];
+
+            function animateOrbs() {
+                orbState.forEach((state, i) => {
+                    state.x += (mouseX - state.x) * state.ease;
+                    state.y += (mouseY - state.y) * state.ease;
+                    orbs[i].style.left = state.x + 'px';
+                    orbs[i].style.top = state.y + 'px';
                 });
-            });
+                requestAnimationFrame(animateOrbs);
+            }
+            animateOrbs();
         }
 
         /* ============================================================
