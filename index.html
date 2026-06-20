@@ -509,14 +509,13 @@
         /* ===== FLOATING ORBS — CURSOR-LOCKED ===== */
         .orb {
             position: fixed;
+            top: 0;
+            left: 0;
             border-radius: 50%;
             pointer-events: none;
             z-index: -1;
             filter: blur(80px);
-            opacity: 0.5;
-            top: 0;
-            left: 0;
-            transform: translate(-50%, -50%);
+            opacity: 0.55;
             will-change: transform;
         }
 
@@ -1236,23 +1235,24 @@
         animateParticles();
 
         /* ============================================================
-           ORBS — BLEND WITH CURSOR (exact follow)
+           ORBS — BLEND WITH CURSOR (exact follow via transform)
         ============================================================ */
         if (!isMobile) {
             const orbs = document.querySelectorAll('.orb');
-            // Each orb tracks its own smoothed position
+            const orbSizes = [420, 350, 300]; // must match CSS widths
             const orbState = [
-                { x: mouseX, y: mouseY, ease: 0.08 },  // purple — slowest, dreamy
-                { x: mouseX, y: mouseY, ease: 0.12 },  // pink — medium
-                { x: mouseX, y: mouseY, ease: 0.18 },  // cyan — fastest, snappy
+                { x: mouseX, y: mouseY, ease: 0.06 },  // purple — slowest, dreamy
+                { x: mouseX, y: mouseY, ease: 0.10 },  // pink — medium
+                { x: mouseX, y: mouseY, ease: 0.16 },  // cyan — fastest, snappy
             ];
 
             function animateOrbs() {
                 orbState.forEach((state, i) => {
                     state.x += (mouseX - state.x) * state.ease;
                     state.y += (mouseY - state.y) * state.ease;
-                    orbs[i].style.left = state.x + 'px';
-                    orbs[i].style.top = state.y + 'px';
+                    const offsetX = state.x - orbSizes[i] / 2;
+                    const offsetY = state.y - orbSizes[i] / 2;
+                    orbs[i].style.transform = 'translate3d(' + offsetX + 'px,' + offsetY + 'px,0)';
                 });
                 requestAnimationFrame(animateOrbs);
             }
